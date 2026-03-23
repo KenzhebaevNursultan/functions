@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Домашнее задание: Functions</title>
+    <style>
+      :root {
+        --bg: #f6efe6;
+        --surface: rgba(255, 251, 245, 0.96);
+        --surface-strong: #fffdf9;
+        --text: #1f1a17;
+        --muted: #625850;
+        --accent: #b55e3c;
+        --accent-dark: #7d3b24;
+        --line: rgba(70, 47, 32, 0.12);
+        --shadow: 0 18px 42px rgba(69, 45, 27, 0.12);
+        --radius: 22px;
+        --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+        --sans: "Trebuchet MS", "Segoe UI", sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: var(--sans);
+        color: var(--text);
+        line-height: 1.6;
+        background:
+          radial-gradient(
+            circle at top left,
+            rgba(181, 94, 60, 0.15),
+            transparent 30%
+          ),
+          radial-gradient(
+            circle at top right,
+            rgba(140, 92, 59, 0.12),
+            transparent 24%
+          ),
+          linear-gradient(180deg, #f8f2ea 0%, #f1e7da 100%);
+      }
+
+      .page {
+        width: min(1120px, calc(100% - 32px));
+        margin: 0 auto;
+        padding: 32px 0 56px;
+      }
+
+      .hero,
+      .card,
+      .task-card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 28px;
+        box-shadow: var(--shadow);
+      }
+
+      .hero {
+        padding: 32px 26px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .hero::after {
+        content: "";
+        position: absolute;
+        top: -38px;
+        right: -38px;
+        width: 160px;
+        height: 160px;
+        border-radius: 50%;
+        background: rgba(181, 94, 60, 0.12);
+      }
+
+      .eyebrow {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: rgba(181, 94, 60, 0.1);
+        color: var(--accent-dark);
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      h1,
+      h2,
+      h3 {
+        margin: 0 0 12px;
+        line-height: 1.15;
+      }
+
+      h1 {
+        margin-top: 14px;
+        font-size: clamp(32px, 5vw, 54px);
+        max-width: 11ch;
+      }
+
+      .lead {
+        margin: 0;
+        max-width: 74ch;
+        font-size: 18px;
+        color: var(--muted);
+      }
+
+      .grid-2,
+      .task-grid {
+        display: grid;
+        gap: 18px;
+      }
+
+      .grid-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        margin-top: 24px;
+      }
+
+      .card {
+        padding: 20px;
+      }
+
+      .card p {
+        margin: 0;
+        color: var(--muted);
+      }
+
+      .checklist {
+        margin: 14px 0 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .checklist li {
+        position: relative;
+        padding-left: 18px;
+        margin-bottom: 8px;
+        color: var(--muted);
+      }
+
+      .checklist li::before {
+        content: "•";
+        position: absolute;
+        left: 0;
+        color: var(--accent);
+        font-weight: 700;
+      }
+
+      section {
+        margin-top: 28px;
+      }
+
+      .section-title {
+        font-size: 28px;
+        margin-bottom: 12px;
+      }
+
+      .section-text {
+        margin: 0 0 18px;
+        color: var(--muted);
+        max-width: 74ch;
+      }
+
+      .card code,
+      .task-card code {
+        font-family: var(--mono);
+        background: rgba(125, 59, 36, 0.08);
+        border-radius: 8px;
+        padding: 2px 6px;
+        font-size: 0.95em;
+      }
+
+      .task-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .task-card {
+        padding: 22px;
+      }
+
+      .task-number {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: #2e2119;
+        color: #fffaf5;
+        font-weight: 700;
+        margin-bottom: 14px;
+      }
+
+      .task-tag {
+        display: inline-block;
+        margin-bottom: 10px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: rgba(181, 94, 60, 0.1);
+        color: var(--accent-dark);
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+
+      .instruction-title {
+        font-size: 17px;
+        margin-bottom: 10px;
+      }
+
+      .instruction-list {
+        margin: 0 0 14px;
+        padding-left: 20px;
+        color: var(--muted);
+      }
+
+      .instruction-list li {
+        margin-bottom: 6px;
+      }
+
+      .example {
+        background: var(--surface-strong);
+        border: 1px dashed rgba(125, 59, 36, 0.22);
+        border-radius: 16px;
+        padding: 14px;
+        font-size: 14px;
+      }
+
+      .example strong {
+        color: var(--accent-dark);
+      }
+
+      footer {
+        margin-top: 28px;
+        padding: 20px 22px;
+        border-radius: 22px;
+        background: rgba(46, 33, 25, 0.96);
+        color: #f8efe4;
+      }
+
+      footer p {
+        margin: 0;
+      }
+
+      @media (max-width: 860px) {
+        .grid-2,
+        .task-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .page {
+          width: min(100% - 20px, 1120px);
+        }
+
+        .hero {
+          padding: 26px 20px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <section class="hero">
+        <span class="eyebrow">JavaScript Homework</span>
+        <div class="grid-2">
+          <article class="card">
+            <h3>Что такое функция</h3>
+            <p>
+              Функция это блок кода, который можно написать один раз и вызывать
+              много раз. Она помогает не дублировать код и делает программу
+              более понятной.
+            </p>
+            <ul class="checklist">
+              <li>
+                <code>function declaration</code> это обычное объявление
+                функции.
+              </li>
+              <li>Функция может что-то делать или что-то возвращать.</li>
+              <li>Функцию можно вызывать столько раз, сколько нужно.</li>
+            </ul>
+          </article>
+
+          <article class="card">
+            <h3>Parameters и arguments</h3>
+            <p>
+              <code>Parameters</code> это переменные внутри круглых скобок при
+              создании функции. <code>Arguments</code> это реальные значения,
+              которые мы передаем при вызове функции.
+            </p>
+            <ul class="checklist">
+              <li>
+                В записи <code>function add(a, b)</code> переменные
+                <code>a</code> и <code>b</code> это parameters.
+              </li>
+              <li>
+                В записи <code>add(2, 3)</code> числа <code>2</code> и
+                <code>3</code> это arguments.
+              </li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <section>
+        <div class="grid-2">
+          <article class="card">
+            <h3>Function Declaration</h3>
+            <p>
+              Функция создается через ключевое слово <code>function</code>.
+              После этого идет имя функции, затем круглые скобки и тело функции
+              в фигурных скобках.
+            </p>
+          </article>
+
+          <article class="card">
+            <h3>Return</h3>
+            <p>
+              Ключевое слово <code>return</code> возвращает результат наружу.
+              Очень важно: после <code>return</code> функция сразу
+              заканчивается. Код ниже уже не выполняется.
+            </p>
+          </article>
+
+          <article class="card">
+            <h3>Когда использовать return</h3>
+            <p>
+              Если функция должна дать ответ, используйте <code>return</code>.
+              Если функция только что-то выводит на экран, можно обойтись без
+              него.
+            </p>
+          </article>
+
+          <article class="card">
+            <h3>Как решать задачи по функциям</h3>
+            <p>
+              Сначала подумай: что функция должна получить, что должна сделать и
+              что должна вернуть. Это три главных вопроса для любой функции.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="section-title">Домашнее задание: 12 задач</h2>
+        <p class="section-text">
+          Задачи идут от простого к более осознанному использованию функций.
+          Сначала создание и вызов, потом параметры, аргументы и return.
+        </p>
+
+        <div class="task-grid">
+          <article class="task-card">
+            <div class="task-number">1</div>
+            <div class="task-tag">Declaration</div>
+            <h3 class="instruction-title">Создай простую функцию</h3>
+            <ul class="instruction-list">
+              <li>Создай функцию <code>sayHello</code>.</li>
+              <li>
+                Внутри функции выведи в консоль строку <code>"Hello"</code>.
+              </li>
+              <li>После этого вызови функцию.</li>
+            </ul>
+            <div class="example">
+              <strong>Цель:</strong> научиться объявлять и вызывать функцию.
+            </div>
+          </article>
+
+          <article class="task-card">
+            <div class="task-number">2</div>
+            <div class="task-tag">Declaration</div>
+            <h3 class="instruction-title">Функция приветствия</h3>
+            <ul class="instruction-list">
+              <li>Создай функцию <code>greetStudent</code>.</li>
+              <li>
+                Пусть она выводит в консоль строку
+                <code>"Добро пожаловать, студент!"</code>.
+              </li>
+              <li>Вызови функцию 2 раза.</li>
+            </ul>
+            <div class="example">
+              <strong>Подсказка:</strong> одна и та же функция может вызываться
+              много раз.
+            </div>
+          </article>
+
+          <article class="task-card">
+            <div class="task-number">3</div>
+            <div class="task-tag">Parameters</div>
+            <h3 class="instruction-title">Функция с одним параметром</h3>
+            <ul class="instruction-list">
+              <li>
+                Создай функцию <code>sayName</code> с параметром
+                <code>name</code>.
+              </li>
+              <li>Пусть функция выводит: <code>"Привет, " + name</code>.</li>
+              <li>Вызови функцию с любым именем.</li>
+            </ul>
+            <div class="example">
+              <strong>Пример:</strong> <code>sayName("Ali")</code>
+            </div>
+          </article>
+
+          <article class="task-card">
+            <div class="task-number">4</div>
+            <div class="task-tag">Parameters + Arguments</div>
+            <h3 class="instruction-title">Функция с двумя параметрами</h3>
+            <ul class="instruction-list">
+              <li>
+                Создай функцию <code>showFullName</code> с параметрами
+                <code>firstName</code> и <code>lastName</code>.
+              </li>
+              <li>Пусть она выводит полное имя в консоль.</li>
+              <li>Вызови функцию с двумя аргументами.</li>
+            </ul>
+            <div class="example">
+              <strong>Важно:</strong> параметры это переменные, аргументы это
+              реальные значения.
+            </div>
+          </article>
+
+          <article class="task-card">
+            <div class="task-number">5</div>
+            <div class="task-tag">Return</div>
+            <h3 class="instruction-title">Вернуть число</h3>
+            <ul class="instruction-list">
+              <li>Создай функцию <code>getFive</code>.</li>
+              <li>Пусть она возвращает число <code>5</code>.</li>
+              <li>
+                Сохрани результат вызова в переменную и выведи ее в консоль.
+              </li>
+            </ul>
+            <div class="example">
+              <strong>Цель:</strong> понять, что <code>return</code> возвращает
+              значение наружу.
+            </div>
+          </article>
+
+          <article class="task-card">
+            <div class="task-number">6</div>
+            <div class="task-tag">Return</div>
+            <h3 class="instruction-title">Сумма двух чисел</h3>
+            <ul class="instruction-list">
+              <li>
+                Создай функцию <code>add</code> с параметрами <code>a</code> и
+                <code>b</code>.
+              </li>
+              <li>Пусть функция возвращает сумму этих чисел.</li>
+              <li>Вызови функцию и выведи результат.</li>
+            </ul>
+            <div class="example">
+              <strong>Пример:</strong> <code>add(2, 3)</code> должно вернуть
+              <code>5</code>.
+            </div>
+          </article>
+
+          <article class="task-card">
+            <div class="task-number">7</div>
+            <div class="task-tag">Return</div>
+            <h3 class="instruction-title">
+              Разница между console.log и return
+            </h3>
+            <ul class="instruction-list">
+              <li>
+                Создай функцию <code>showNumber</code>, которая только выводит
+                число <code>10</code> через <code>console.log()</code>.
+              </li>
+              <li>
+                Создай функцию <code>returnNumber</code>, которая возвращает
+                число <code>10</code> через <code>return</code>.
+              </li>
+              <li>Сравни результат работы этих двух функций.</li>
+            </ul>
+            <div class="example">
+              <strong>Задача на понимание:</strong> одна функция выводит, другая
+              возвращает.
+            </div>
+          </article>
+
+          <article class="task-card">
+            <div class="task-number">8</div>
+            <div class="task-tag">Return exits</div>
+            <h3 class="instruction-title">
+              Понять, что return завершает функцию
+            </h3>
+            <ul class="instruction-list">
+              <li>Создай функцию <code>testReturn</code>.</li>
+              <li>
+                Сначала внутри функции напиши <code>return "Готово"</code>.
+              </li>
+              <li>
+                Ниже напиши
+                <code>console.log("Этот код не должен выполниться")</code>.
+              </li>
+              <li>Вызови функцию и проверь результат.</li>
+            </ul>
+            <div class="example">
+              <strong>Главная мысль:</strong> код после <code>return</code> уже
+              не работает.
+            </div>
+          </article>
+
+          <article class="task-card">
+            <div class="task-number">9</div>
+            <div class="task-tag">Parameters</div>
+            <h3 class="instruction-title">Умножение двух чисел</h3>
+            <ul class="instruction-list">
+              <li>Создай функцию <code>multiply</code> с двумя параметрами.</li>
+              <li>Пусть функция возвращает результат умножения.</li>
+              <li>Вызови функцию с разными аргументами 2 раза.</li>
+            </ul>
+            <div class="example">
+              <strong>Цель:</strong> потренироваться передавать разные аргументы
+              в одну и ту же функцию.
+            </div>
+          </article>
+
+          <article class="task-card">
+            <div class="task-number">10</div>
+            <div class="task-tag">Parameters</div>
+            <h3 class="instruction-title">Возраст пользователя</h3>
+            <ul class="instruction-list">
+              <li>
+                Создай функцию <code>showAge</code> с параметром
+                <code>age</code>.
+              </li>
+              <li>
+                Пусть функция возвращает строку: <code>"Возраст: " + age</code>.
+              </li>
+              <li>Вызови функцию и выведи результат.</li>
+            </ul>
+            <div class="example">
+              <strong>Пример:</strong> <code>showAge(20)</code>
+            </div>
+          </article>
+
+          <article class="task-card">
+            <div class="task-number">11</div>
+            <div class="task-tag">Arguments</div>
+            <h3 class="instruction-title">Функция с тремя аргументами</h3>
+            <ul class="instruction-list">
+              <li>
+                Создай функцию <code>makeSentence</code> с параметрами
+                <code>word1</code>, <code>word2</code>, <code>word3</code>.
+              </li>
+              <li>Пусть функция возвращает строку из этих трех слов.</li>
+              <li>Передай три аргумента при вызове.</li>
+            </ul>
+            <div class="example">
+              <strong>Пример:</strong> можно собрать предложение из трех слов.
+            </div>
+          </article>
+
+          <article class="task-card">
+            <div class="task-number">12</div>
+            <div class="task-tag">Mixed Practice</div>
+            <h3 class="instruction-title">Создай свою полезную функцию</h3>
+            <ul class="instruction-list">
+              <li>Придумай свою функцию с двумя параметрами.</li>
+              <li>
+                Функция должна что-то принимать и что-то возвращать через
+                <code>return</code>.
+              </li>
+              <li>Вызови ее минимум 2 раза с разными аргументами.</li>
+              <li>Название функции должно отражать ее действие.</li>
+            </ul>
+            <div class="example">
+              <strong>Идеи:</strong> сложение, приветствие, площадь
+              прямоугольника, проверка числа.
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <footer>
+        <p>
+          Совет студенту: перед написанием функции ответь на три вопроса. Что
+          функция получает? Что делает? Что возвращает? Если студент это
+          понимает, тема усвоена правильно.
+        </p>
+      </footer>
+    </main>
+  </body>
+</html>
